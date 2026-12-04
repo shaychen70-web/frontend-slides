@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冲突场景下的有效沟通</title>
+
+  <!--
+    Signal — literary editorial system.
+    Source Serif 4 + Noto Serif SC for voice, DM Sans + Noto Sans SC for
+    substance, IBM Plex Mono for chrome. Chinese emphasis is gold, not italic:
+    Noto has no italic axis, and a synthetic oblique reads as broken.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===========================================
+       CSS CUSTOM PROPERTIES (SIGNAL)
+       Authored at the 1920×1080 stage. vw/vh from
+       the source template are converted to stage px.
+       =========================================== */
+    :root {
+      --c-bg: #1c2644;
+      --c-bg-alt: #232f55;
+      --c-bg-light: #f0ece3;
+      --c-bg-light-alt: #e6e0d4;
+      --c-fg: #e2dcd0;
+      --c-fg-2: #8a96a8;
+      --c-fg-3: #4e5a6e;
+      --c-fg-light: #1a2030;
+      --c-fg-light-2: #5a6270;
+      --c-fg-light-3: #9aa0a8;
+      --c-accent: #c8a870;
+      --c-border: #2e3d5c;
+      --c-border-light: #cac4b4;
+
+      --f-display: "Source Serif 4", "Noto Serif SC", Georgia, serif;
+      --f-heading: "Source Serif 4", "Noto Serif SC", Georgia, serif;
+      --f-body: "DM Sans", "Noto Sans SC", system-ui, sans-serif;
+      --f-mono: "IBM Plex Mono", "Noto Sans SC", monospace;
+
+      /* CJK display is smaller than the Latin 9.5vw hero so an
+         11-character title still commands the cover. */
+      --sz-display: 104px;
+      --sz-h1: 80px;
+      --sz-h2: 52px;
+      --sz-h3: 32px;
+      --sz-lead: 26px;
+      --sz-body: 22px;
+      --sz-caption: 16px;
+      --sz-label: 14px;
+      --sz-quote: 46px;
+      --sz-stat: 88px;
+
+      --pad-x: 144px;
+      --pad-y: 64px;
+      --gap-lg: 36px;
+      --gap-md: 22px;
+      --gap-sm: 12px;
+
+      --ease-slide: cubic-bezier(0.77, 0, 0.175, 1);
+      --dur-slide: 0.85s;
+      --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-enter: 0.65s;
+
+      --stage-bg: #1c2644;
+      --slide-bg: #1c2644;
+    }
+
+    /* ===========================================
+       FIXED 16:9 STAGE: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       Slides are authored at 1920×1080 and scaled as a whole.
+       =========================================== */
+
+    /* 1. Lock the browser viewport */
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--stage-bg, #000);
+    }
+
+    /* 2. Full-window deck viewport */
+    .deck-viewport {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--stage-bg, #000);
+    }
+
+    /* 3. Fixed 16:9 design canvas.
+       JavaScript sets transform: translate(...) scale(...). */
+    .deck-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      transform-origin: 0 0;
+      background: var(--slide-bg, #fff);
+    }
+
+    /* 4. Slides stack inside the fixed stage.
+       Content must be laid out at 1920×1080, not reflowed per device. */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      display: block;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    /* 5. Keep media inside authored slide bounds */
+    img,
+    video,
+    canvas,
+    svg {
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    /* 6. Presentation chrome stays outside the slide design system */
+    .deck-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      z-index: 1000;
+    }
+
+    /* 7. Print one fixed-size slide per page */
+    @media print {
+      html,
+      body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+      }
+
+      .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+      }
+
+      .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      .deck-controls {
+        display: none !important;
+      }
+    }
+
+    /* 8. Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+    }
+
+    /* ===========================================
+       ENGINE
+       Signal pans a horizontal strip inside the
+       fixed stage. Inactive slides stay painted
+       so the pan is visible; the stage clips them.
+       =========================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .deck-viewport {
+      touch-action: none;
+    }
+
+    .deck-track {
+      display: flex;
+      height: 1080px;
+      will-change: transform;
+      transition: transform var(--dur-slide) var(--ease-slide);
+    }
+
+    /* Override the stacked-slide defaults so neighbors
+       can travel through the 1920 window. */
+    .deck-track > .slide {
+      position: relative;
+      inset: auto;
+      flex: 0 0 1920px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: var(--pad-y) var(--pad-x) 56px;
+      visibility: visible;
+      opacity: 1;
+      pointer-events: none;
+      color: var(--c-fg);
+    }
+
+    .deck-track > .slide.active {
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    .slide-body {
+      min-height: 0;
+    }
+
+    .slide.dark {
+      background: var(--c-bg);
+      color: var(--c-fg);
+    }
+
+    .slide.light {
+      background: var(--c-bg-light);
+      color: var(--c-fg-light);
+    }
+
+    /* ===========================================
+       MOTION
+       Entrance keyframes match the Signal engine:
+       fade-up, fade-in, reveal-right, reveal-left, scale-in.
+       =========================================== */
+    [data-anim] {
+      opacity: 1;
+    }
+
+    .slide.active [data-anim] {
+      animation-duration: var(--dur-enter);
+      animation-timing-function: var(--ease-enter);
+      animation-fill-mode: both;
+    }
+
+    .slide.active [data-anim="fade-up"] { animation-name: kFadeUp; }
+    .slide.active [data-anim="fade-in"] { animation-name: kFadeIn; }
+    .slide.active [data-anim="reveal-right"] { animation-name: kRevealRight; }
+    .slide.active [data-anim="reveal-left"] { animation-name: kRevealLeft; }
+    .slide.active [data-anim="scale-in"] { animation-name: kScaleIn; }
+
+    [data-delay="0"] { animation-delay: 0s; }
+    [data-delay="1"] { animation-delay: 0.08s; }
+    [data-delay="2"] { animation-delay: 0.18s; }
+    [data-delay="3"] { animation-delay: 0.3s; }
+    [data-delay="4"] { animation-delay: 0.44s; }
+    [data-delay="5"] { animation-delay: 0.6s; }
+    [data-delay="6"] { animation-delay: 0.78s; }
+
+    @keyframes kFadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes kFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes kRevealRight {
+      from { clip-path: inset(0 100% 0 0); opacity: 1; }
+      to { clip-path: inset(0 0 0 0); opacity: 1; }
+    }
+    @keyframes kRevealLeft {
+      from { clip-path: inset(0 0 0 100%); opacity: 1; }
+      to { clip-path: inset(0 0 0 0); opacity: 1; }
+    }
+    @keyframes kScaleIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ===========================================
+       CHROME OUTSIDE THE STAGE
+       Dots, counter, and the edit affordance sit
+       on the viewport, not inside the 1920 canvas.
+       =========================================== */
+    #nav-dots {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 7px;
+      z-index: 1000;
+    }
+
+    .nav-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(200, 168, 112, 0.38);
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .nav-dot.is-active {
+      background: var(--c-accent);
+      transform: scale(1.45);
+    }
+
+    #slide-counter {
+      position: fixed;
+      bottom: 18px;
+      right: 28px;
+      font-family: var(--f-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: rgba(200, 168, 112, 0.85);
+      z-index: 1000;
+      user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      #nav-dots { display: none; }
+    }
+
+    /* ===========================================
+       TYPOGRAPHY
+       Serif leads, sans supports, mono timestamps.
+       CJK tracking stays at 0. Gold <em> is color only.
+       =========================================== */
+    .display {
+      font-family: var(--f-display);
+      font-size: var(--sz-display);
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    .h1 {
+      font-family: var(--f-heading);
+      font-size: var(--sz-h1);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .h2 {
+      font-family: var(--f-heading);
+      font-size: var(--sz-h2);
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: 0;
+    }
+
+    .h3 {
+      font-family: var(--f-heading);
+      font-size: var(--sz-h3);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      font-family: var(--f-body);
+      font-size: var(--sz-lead);
+      font-weight: 400;
+      line-height: 1.75;
+    }
+
+    .body,
+    p {
+      font-family: var(--f-body);
+      font-weight: 400;
+    }
+
+    .caption {
+      font-family: var(--f-body);
+      font-size: var(--sz-caption);
+      line-height: 1.6;
+    }
+
+    .label {
+      font-family: var(--f-mono);
+      font-size: var(--sz-label);
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .display em,
+    .h1 em,
+    .h2 em,
+    .h3 em,
+    .lead em,
+    .quote-text em,
+    .closer em,
+    .pledge em,
+    .example-line em,
+    .scene-title em {
+      font-style: normal;
+      font-synthesis: none;
+      color: var(--c-accent);
+      white-space: nowrap;
+    }
+
+    .lead em,
+    .body em,
+    p em {
+      font-family: var(--f-heading);
+      font-style: normal;
+      font-synthesis: none;
+      color: var(--c-accent);
+    }
+
+    .dark .muted { color: var(--c-fg-2); }
+    .light .muted { color: var(--c-fg-light-2); }
+    .accent { color: var(--c-accent); }
+
+    ::selection {
+      background: rgba(200, 168, 112, 0.35);
+    }
+
+    /* ===========================================
+       CHROME, GRID, RULES
+       =========================================== */
+    .slide.dark::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 80px 80px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .slide.dark > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .slide-chrome,
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .slide-chrome {
+      padding-bottom: var(--gap-sm);
+      border-bottom: 1px solid var(--c-border);
+      margin-bottom: var(--gap-md);
+    }
+
+    .slide-foot {
+      padding-top: var(--gap-sm);
+      border-top: 1px solid var(--c-border);
+      margin-top: var(--gap-md);
+    }
+
+    .light .slide-chrome,
+    .light .slide-foot {
+      border-color: var(--c-border-light);
+    }
+
+    .rule {
+      width: 36px;
+      height: 1px;
+      background: var(--c-accent);
+      border: 0;
+    }
+
+    .kicker {
+      color: var(--c-accent);
+      font-family: var(--f-mono);
+      font-size: var(--sz-label);
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    /* ===========================================
+       COVER / STATEMENT / QUOTE / END
+       These layouts are chromeless.
+       =========================================== */
+    /* More specific than .deck-track > .slide { display: grid },
+       otherwise the single cover/quote block is pinned to row 1. */
+    .deck-track > .slide.slide--cover,
+    .deck-track > .slide.slide--statement,
+    .deck-track > .slide.slide--quote,
+    .deck-track > .slide.slide--end {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .deck-track > .slide.slide--statement,
+    .deck-track > .slide.slide--quote,
+    .deck-track > .slide.slide--end {
+      justify-content: center;
+    }
+
+    .deck-track > .slide.slide--quote {
+      padding: 80px 168px;
+    }
+
+    .cover-body,
+    .statement-body,
+    .end-body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    .cover-body {
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .cover-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: var(--gap-lg);
+      padding-top: var(--gap-sm);
+      border-top: 1px solid var(--c-border);
+    }
+
+    .quote-mark {
+      font-family: var(--f-display);
+      font-size: 120px;
+      font-weight: 400;
+      line-height: 0.7;
+      color: var(--c-accent);
+      margin-bottom: 8px;
+    }
+
+    .quote-text {
+      font-family: var(--f-display);
+      font-size: var(--sz-quote);
+      font-weight: 500;
+      line-height: 1.45;
+      letter-spacing: 0;
+      max-width: 1500px;
+    }
+
+    .quote-attr {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: var(--gap-lg);
+    }
+
+    .statement-body .display {
+      max-width: 1500px;
+    }
+
+    .end-body .display {
+      font-size: 160px;
+      line-height: 1;
+    }
+
+    /* ===========================================
+       LISTS, CHOICES, CAUSES
+       Em-dash markers are mono gold.
+       =========================================== */
+    .bullet-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .bullet-list li {
+      display: grid;
+      grid-template-columns: 1.2em 1fr;
+      gap: 0.55em;
+      font-family: var(--f-body);
+      font-size: 28px;
+      line-height: 1.55;
+    }
+
+    .bullet-list li::before {
+      content: "—";
+      color: var(--c-accent);
+      font-family: var(--f-mono);
+    }
+
+    .slide--list .slide-body {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 88px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .list-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+      margin-top: 28px;
+    }
+
+    .choice {
+      border-top: 1px solid var(--c-border-light);
+      padding-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-height: 280px;
+    }
+
+    .slide.dark .choice { border-top-color: var(--c-border); }
+
+    .choice-key {
+      font-family: var(--f-display);
+      font-size: var(--sz-stat);
+      font-weight: 600;
+      line-height: 0.9;
+      color: var(--c-accent);
+    }
+
+    .choice p {
+      font-size: 32px;
+      line-height: 1.45;
+    }
+
+    .causes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 42px;
+      margin-top: 12px;
+    }
+
+    .cause {
+      border-top: 1px solid var(--c-border-light);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 240px;
+    }
+
+    .cause p {
+      font-size: 24px;
+      line-height: 1.7;
+      color: var(--c-fg-light-2);
+    }
+
+    .closer {
+      margin-top: auto;
+      padding-top: 28px;
+      border-top: 1px solid var(--c-border-light);
+      font-family: var(--f-heading);
+      font-size: 36px;
+      line-height: 1.45;
+    }
+
+    .slide--stack .slide-body {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      gap: var(--gap-md);
+    }
+
+    /* ===========================================
+       VIDEO
+       =========================================== */
+    .slide--video .slide-body {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .video-frame {
+      width: 1248px;
+      height: 718px;
+      margin: 8px auto 0;
+      border: 1px solid var(--c-border);
+      background: #0b1020;
+      flex: 0 0 auto;
+    }
+
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+
+    /* ===========================================
+       TRIANGLE, POOL, FORK, PILLARS, PATH
+       Diagrams redrawn in hairline gold. No fills
+       of solid gold, no rounded cards, no shadow.
+       =========================================== */
+    .slide--split .slide-body {
+      display: grid;
+      grid-template-columns: 0.86fr 1.14fr;
+      gap: 64px;
+      align-items: center;
+      height: 100%;
+    }
+
+    .split-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    .tri-stage {
+      display: grid;
+      grid-template-columns: 168px 1fr 168px;
+      grid-template-rows: 1fr auto;
+      align-items: center;
+      min-height: 620px;
+    }
+
+    .tri-side {
+      font-family: var(--f-heading);
+      font-size: 28px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .tri-figure {
+      position: relative;
+      height: 540px;
+    }
+
+    .tri-figure svg {
+      width: 100%;
+      height: 100%;
+      color: var(--c-accent);
+      overflow: visible;
+    }
+
+    .tri-core {
+      position: absolute;
+      left: 50%;
+      top: 62%;
+      transform: translate(-50%, -50%);
+      font-family: var(--f-heading);
+      font-size: 40px;
+      font-weight: 600;
+      color: var(--c-accent);
+      white-space: nowrap;
+    }
+
+    .tri-base {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-family: var(--f-heading);
+      font-size: 28px;
+      margin-top: 8px;
+    }
+
+    .pool-svg,
+    .fork-svg {
+      width: 100%;
+      color: var(--c-accent);
+      overflow: visible;
+    }
+
+    .pool-svg { height: 390px; }
+    .fork-svg { height: 180px; display: block; }
+
+    .pool-svg .line,
+    .fork-svg .line {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+    }
+
+    .pool-svg .water {
+      fill: rgba(200, 168, 112, 0.2);
+      stroke: none;
+    }
+
+    .pool-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pool-copy p {
+      font-size: 26px;
+      line-height: 1.6;
+    }
+
+    .fork-signs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+    }
+
+    .sign {
+      border: 1px solid var(--c-accent);
+      padding: 28px 32px;
+      font-family: var(--f-heading);
+      font-size: 36px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .pillar-slide {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 72px;
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .pillar {
+      border-left: 3px solid var(--c-accent);
+      border-bottom: 1px solid var(--c-border);
+      padding: 28px 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 16px;
+      min-height: 0;
+    }
+
+    .pillar p {
+      font-size: 26px;
+      line-height: 1.65;
+      color: var(--c-fg-2);
+      max-width: 520px;
+    }
+
+    .path {
+      display: grid;
+      grid-template-columns: 1.1fr 48px 1fr 48px 1.1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 12px;
+    }
+
+    .path-step {
+      border-top: 2px solid var(--c-accent);
+      padding-top: 22px;
+    }
+
+    .path-step p {
+      margin-top: 12px;
+      font-size: 24px;
+      line-height: 1.65;
+      color: var(--c-fg-light-2);
+    }
+
+    .path-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-border-light);
+      font-family: var(--f-mono);
+      font-size: 28px;
+    }
+
+    .path-note {
+      margin-top: auto;
+      padding-top: 28px;
+      border-top: 1px solid var(--c-border-light);
+      font-size: 26px;
+      line-height: 1.7;
+    }
+
+    /* ===========================================
+       COMPARE, DIALOGUE, QUESTIONS, SCENES
+       =========================================== */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      flex: 1;
+      min-height: 0;
+      align-items: center;
+    }
+
+    .compare-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      min-height: 240px;
+    }
+
+    .compare-panel.left {
+      padding-right: 64px;
+      border-right: 1px solid var(--c-border-light);
+    }
+
+    .slide.dark .compare-panel.left { border-right-color: var(--c-border); }
+
+    .compare-panel.right { padding-left: 64px; }
+
+    .compare-label {
+      font-family: var(--f-mono);
+      font-size: var(--sz-label);
+      color: var(--c-accent);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--c-border-light);
+    }
+
+    .slide.dark .compare-label { border-bottom-color: var(--c-border); }
+
+    .compare-panel .h2 { font-size: 48px; }
+
+    .criterion {
+      margin-top: auto;
+      padding-top: 22px;
+      border-top: 1px solid var(--c-border);
+      font-size: 26px;
+      line-height: 1.6;
+    }
+
+    .talk {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+      height: 100%;
+    }
+
+    .talk-row {
+      width: min(1180px, 86%);
+      border-top: 1px solid var(--c-border);
+      padding: 18px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .talk-row.from-us { margin-left: auto; }
+
+    .who {
+      font-family: var(--f-mono);
+      font-size: 14px;
+      color: var(--c-accent);
+    }
+
+    .talk-row p {
+      font-family: var(--f-heading);
+      font-size: 32px;
+      line-height: 1.5;
+    }
+
+    .questions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 56px;
+      margin-top: 8px;
+    }
+
+    .questions.four { grid-template-columns: repeat(4, 1fr); gap: 32px; }
+
+    .q {
+      border-top: 2px solid var(--c-accent);
+      padding-top: 18px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-num {
+      font-family: var(--f-display);
+      font-size: 42px;
+      font-weight: 600;
+      color: var(--c-accent);
+      line-height: 1;
+    }
+
+    .q p {
+      font-size: 26px;
+      line-height: 1.55;
+    }
+
+    .questions.five {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 28px;
+    }
+
+    .questions.five .q { min-height: 260px; }
+    .questions.five .q p { font-size: 26px; }
+
+    .example-block {
+      margin-top: 12px;
+      padding-top: 22px;
+      border-top: 1px solid var(--c-border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 1280px;
+    }
+
+    .pledge {
+      font-family: var(--f-heading);
+      font-size: 44px;
+      font-weight: 500;
+      line-height: 1.55;
+      max-width: 1500px;
+    }
+
+    .pledge .blank,
+    .commit .blank {
+      color: var(--c-accent);
+    }
+
+    .commit-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 48px;
+      align-items: end;
+      height: 100%;
+    }
+
+    .commit-num {
+      font-family: var(--f-display);
+      font-size: 200px;
+      font-weight: 600;
+      line-height: 0.8;
+      color: var(--c-accent);
+      letter-spacing: -0.03em;
+    }
+
+    .commit {
+      font-family: var(--f-heading);
+      font-size: 40px;
+      line-height: 1.6;
+      padding-bottom: 12px;
+    }
+
+    .example-line {
+      font-family: var(--f-heading);
+      font-size: 32px;
+      line-height: 1.65;
+    }
+
+    .formula {
+      font-family: var(--f-heading);
+      font-size: 48px;
+      line-height: 1.35;
+    }
+
+    .scenes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      height: 100%;
+      border-top: 1px solid var(--c-border-light);
+    }
+
+    .scene {
+      padding: 22px 36px 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .scene:nth-child(odd) {
+      border-right: 1px solid var(--c-border-light);
+      padding-right: 36px;
+    }
+
+    .scene:nth-child(even) { padding-left: 36px; }
+
+    .scene:nth-child(n + 3) {
+      border-top: 1px solid var(--c-border-light);
+    }
+
+    .scene-title {
+      font-family: var(--f-heading);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .scene-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .scene-lines p {
+      font-size: 20px;
+      line-height: 1.55;
+    }
+
+    .revisit {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--c-fg-light-2);
+    }
+
+    .revisit .kicker {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .pair {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      height: 100%;
+    }
+
+    .pair .h1 { font-size: 72px; }
+
+    .steps .bullet-list li { font-size: 32px; }
+
+    .score {
+      margin-top: 8px;
+      font-family: var(--f-display);
+      font-size: 28px;
+      line-height: 1.5;
+    }
+
+    .score em {
+      font-family: var(--f-display);
+      font-style: normal;
+      font-size: 64px;
+      font-weight: 600;
+      color: var(--c-accent);
+      line-height: 1;
+      margin: 0 8px;
+      vertical-align: -6px;
+    }
+
+    /* ===========================================
+       INLINE EDITING
+       Hover hotzone is JS-driven. A CSS sibling
+       selector breaks because pointer-events: none
+       drops the hover chain before the click.
+       =========================================== */
+    .edit-hotzone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 80px;
+      height: 80px;
+      z-index: 10000;
+      cursor: pointer;
+    }
+
+    .edit-toggle {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 10001;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      background: transparent;
+      color: var(--c-accent);
+      border: 1px solid var(--c-accent);
+      font-family: var(--f-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+
+    .edit-toggle.show,
+    .edit-toggle.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.is-editing .slide.active [data-edit] {
+      outline: 1px dashed rgba(200, 168, 112, 0.85);
+      outline-offset: 4px;
+      cursor: text;
+    }
+
+    .save-toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10002;
+      background: var(--c-bg);
+      color: var(--c-accent);
+      border: 1px solid var(--c-accent);
+      font-family: var(--f-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 8px 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .save-toast.show { opacity: 1; }
+
+    @media print {
+      .deck-track {
+        display: block !important;
+        transform: none !important;
+        width: auto !important;
+        height: auto !important;
+      }
+
+      #nav-dots,
+      #slide-counter,
+      .edit-hotzone,
+      .edit-toggle,
+      .save-toast {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    Slide order is the training document, page for page:
+    P0 prompt, P1 Shaw, P2 title, P3 poll, P4 华强买瓜,
+    P4 什么是关键对话, P5 examples, P6 why we fail,
+    P7 King, P8 pool, P9 fool's choice, P10 candor and respect,
+    P11 dialogue, P12 content and climate, P13 silence, P14 violence,
+    P15 fact and story, P16 curiosity, P17 four questions,
+    P18 the "and" question, P19 two pillars, P20 contrast,
+    P21 checklist, P22 role play, P23 four scenes, P24 share,
+    P25 21-day pledge, P26 begin, P27 thanks.
+    Production notes (redraw the figure, place the clip) are not printed.
+  -->
+
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+      <div class="deck-track" id="deck">
+
+        <!-- P0 -->
+        <section class="slide dark slide--statement" aria-label="P0 最近一次让你感到憋屈的对话">
+          <div class="statement-body">
+            <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+            <h1 class="display" data-anim="fade-up" data-delay="1" data-edit="p0">
+              最近一次让你感到<em>憋屈</em>的对话
+            </h1>
+          </div>
+        </section>
+
+        <!-- P1 -->
+        <section class="slide light slide--quote" aria-label="P1 萧伯纳">
+          <div class="quote-mark" data-anim="fade-in" data-delay="0" aria-hidden="true">「</div>
+          <p class="quote-text" data-anim="fade-up" data-delay="1" data-edit="p1-quote">
+            沟通最大的问题在于，人们想当然地认为已经沟通了。
+          </p>
+          <div class="quote-attr" data-anim="fade-in" data-delay="3">
+            <div class="rule"></div>
+            <span class="label" data-edit="p1-attr">——萧伯纳</span>
+          </div>
+        </section>
+
+        <!-- P2 -->
+        <section class="slide dark slide--cover" aria-label="P2 冲突场景下的有效沟通">
+          <div class="cover-body">
+            <div class="kicker" data-anim="fade-in" data-delay="0" data-edit="p2-kicker">基于《关键对话》</div>
+            <div class="rule" data-anim="reveal-right" data-delay="1"></div>
+            <h1 class="display" data-anim="fade-up" data-delay="2" data-edit="p2-title">
+              冲突场景下的<br /><em>有效沟通</em>
+            </h1>
+            <p class="lead" data-anim="fade-up" data-delay="3" data-edit="p2-sub">
+              在高压、情绪化的时刻，如何沟通
+            </p>
+            <div class="cover-meta" data-anim="fade-in" data-delay="4">
+              <span class="label muted" data-edit="p2-author">Shay Chen</span>
+              <span class="label muted" data-edit="p2-date">2026.12.18</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- P3 -->
+        <section class="slide light" aria-label="P3 你最近一次说砸了或没说出口的对话">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P3</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p3-title">
+              你最近一次“说砸了”或“没说出口”的对话
+            </h2>
+            <div class="choices">
+              <article class="choice" data-anim="fade-up" data-delay="2">
+                <div class="choice-key">A</div>
+                <p data-edit="p3-a">当场吵起来</p>
+              </article>
+              <article class="choice" data-anim="fade-up" data-delay="3">
+                <div class="choice-key">B</div>
+                <p data-edit="p3-b">憋着没说</p>
+              </article>
+              <article class="choice" data-anim="fade-up" data-delay="4">
+                <div class="choice-key">C</div>
+                <p data-edit="p3-c">说了但没用</p>
+              </article>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P4 video -->
+        <section class="slide dark slide--video" aria-label="P4 华强买瓜">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P4</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p4v-title">华强买瓜</h2>
+            <div class="video-frame" data-anim="fade-in" data-delay="2">
+              <video
+                id="huaqiang"
+                controls
+                playsinline
+                preload="metadata"
+                poster="assets/huaqiang-poster.jpg"
+                src="assets/huaqiang-buy-melon.mp4"
+              >
+                华强买瓜
+              </video>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P4 definition -->
+        <section class="slide light slide--split" aria-label="P4 什么是关键对话">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P4</span>
+          </div>
+          <div class="slide-body">
+            <div class="split-text">
+              <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+              <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p4-title">什么是<em>关键对话</em></h2>
+              <p class="lead" data-anim="fade-up" data-delay="2" data-edit="p4-lead">三个条件同时出现</p>
+            </div>
+            <div class="tri-stage" data-anim="fade-in" data-delay="3">
+              <p class="tri-side left" data-edit="p4-a">观点有分歧</p>
+              <div class="tri-figure">
+                <svg viewBox="0 0 640 520" aria-hidden="true">
+                  <polygon points="320,28 36,492 604,492" fill="none" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+                <p class="tri-core" data-edit="p4-core">关键对话</p>
+              </div>
+              <p class="tri-side right" data-edit="p4-b">情绪很强烈</p>
+              <p class="tri-base" data-edit="p4-c">结果影响大</p>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P5 -->
+        <section class="slide dark slide--list" aria-label="P5 这些都是关键对话">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P5</span>
+          </div>
+          <div class="slide-body">
+            <div class="list-head">
+              <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+              <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p5-title">这些都是<em>关键对话</em></h2>
+            </div>
+            <ul class="bullet-list" data-anim="fade-up" data-delay="2">
+              <li data-edit="p5-1">领导压工期</li>
+              <li data-edit="p5-2">跨部门甩锅</li>
+              <li data-edit="p5-3">同事抢功</li>
+              <li data-edit="p5-4">下属屡次延期</li>
+              <li data-edit="p5-5">家务分配</li>
+              <li data-edit="p5-6">父母催婚</li>
+            </ul>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P6 -->
+        <section class="slide light slide--stack" aria-label="P6 为什么我们总在最重要的时刻掉链子">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P6</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p6-title">
+              为什么我们总在最重要的时刻<em>掉链子</em>
+            </h2>
+            <div class="causes" data-anim="fade-up" data-delay="2">
+              <article class="cause">
+                <h3 class="h3">生理</h3>
+                <p data-edit="p6-1">肾上腺素让血液流向四肢而非大脑</p>
+              </article>
+              <article class="cause">
+                <h3 class="h3">时间</h3>
+                <p data-edit="p6-2">往往毫无准备</p>
+              </article>
+              <article class="cause">
+                <h3 class="h3">心理</h3>
+                <p data-edit="p6-3">被情绪绑架</p>
+              </article>
+            </div>
+            <p class="closer" data-anim="fade-up" data-delay="4" data-edit="p6-close">
+              我们在“<em>最笨</em>”的状态下处理最重要的问题
+            </p>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P7 -->
+        <section class="slide dark slide--quote" aria-label="P7 马丁·路德·金">
+          <div class="quote-mark" data-anim="fade-in" data-delay="0" aria-hidden="true">「</div>
+          <p class="quote-text" data-anim="fade-up" data-delay="1" data-edit="p7-quote">
+            当我们面对重要问题保持沉默时，我们的生活便开始上演悲剧了。
+          </p>
+          <div class="quote-attr" data-anim="fade-in" data-delay="3">
+            <div class="rule"></div>
+            <span class="label" data-edit="p7-attr">——马丁·路德·金</span>
+          </div>
+        </section>
+
+        <!-- P8 -->
+        <section class="slide light slide--stack" aria-label="P8 共享观点池">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P8</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p8-title">共享<em>观点池</em></h2>
+            <svg class="pool-svg" viewBox="0 0 1200 420" data-anim="fade-in" data-delay="2" aria-hidden="true">
+              <circle class="line" cx="210" cy="48" r="7" fill="currentColor" stroke="none" />
+              <circle class="line" cx="990" cy="48" r="7" fill="currentColor" stroke="none" />
+              <path class="line" d="M210 62 C 230 150, 310 190, 390 250" />
+              <path class="line" d="M990 62 C 970 150, 890 190, 810 250" />
+              <path class="line" d="M120 268 H1080 V392 H120 Z" />
+              <path class="water" d="M121 330 H1079 V391 H121 Z" />
+            </svg>
+            <div class="pool-copy" data-anim="fade-up" data-delay="3">
+              <p data-edit="p8-a">一个水池，两人各自往里倒水。</p>
+              <p data-edit="p8-b">池子越满，决定越明智，执行越坚定。</p>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P9 -->
+        <section class="slide dark slide--stack" aria-label="P9 傻瓜式选择">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P9</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p9-title"><em>傻瓜式</em>选择</h2>
+            <div data-anim="fade-up" data-delay="2">
+              <div class="fork-signs">
+                <div class="sign" data-edit="p9-a">“说实话就得罪人”</div>
+                <div class="sign" data-edit="p9-b">“保持和气就得憋着”</div>
+              </div>
+              <svg class="fork-svg" viewBox="0 0 1000 200" aria-hidden="true">
+                <polyline class="line" points="250,8 500,168 750,8" />
+                <line class="line" x1="500" y1="168" x2="500" y2="198" />
+              </svg>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P10 -->
+        <section class="slide light slide--statement" aria-label="P10 百分百的坦诚 百分百的尊重">
+          <div class="statement-body">
+            <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+            <h1 class="display" data-anim="fade-up" data-delay="1" data-edit="p10-a">百分百的<em>坦诚</em></h1>
+            <h1 class="display" data-anim="fade-up" data-delay="2" data-edit="p10-b">百分百的<em>尊重</em></h1>
+          </div>
+        </section>
+
+        <!-- P11 -->
+        <section class="slide dark" aria-label="P11 对话">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P11</span>
+          </div>
+          <div class="slide-body">
+            <div class="talk">
+              <div class="talk-row from-them" data-anim="fade-up" data-delay="1">
+                <span class="who">客户：</span>
+                <p data-edit="p11-1">这种比较复杂的地方总是扫不出来。</p>
+              </div>
+              <div class="talk-row from-us" data-anim="fade-up" data-delay="2">
+                <span class="who">技术支持：</span>
+                <p data-edit="p11-2">当时具体是怎么操作的呢？</p>
+              </div>
+              <div class="talk-row from-them" data-anim="fade-up" data-delay="3">
+                <span class="who">客户：</span>
+                <p data-edit="p11-3">别的口扫就没这个问题。</p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P12 -->
+        <section class="slide light slide--stack" aria-label="P12 双重处理：内容 + 氛围">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P12</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p12-title">
+              双重处理：<em>内容</em> + <em>氛围</em>
+            </h2>
+            <div class="compare" data-anim="fade-up" data-delay="2">
+              <div class="compare-panel left">
+                <div class="compare-label">左栏</div>
+                <h3 class="h2" data-edit="p12-l">我们在谈什么</h3>
+              </div>
+              <div class="compare-panel right">
+                <div class="compare-label">右栏</div>
+                <h3 class="h2" data-edit="p12-r">我们谈得怎么样</h3>
+              </div>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P13 -->
+        <section class="slide dark slide--list" aria-label="P13 安全感受到威胁的表现：沉默">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P13</span>
+          </div>
+          <div class="slide-body">
+            <div class="list-head">
+              <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+              <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p13-title">
+                安全感受到威胁的表现：<em>沉默</em>
+              </h2>
+            </div>
+            <ul class="bullet-list" data-anim="fade-up" data-delay="2">
+              <li data-edit="p13-1">掩饰（讽刺、粉饰）</li>
+              <li data-edit="p13-2">回避（转移话题）</li>
+              <li data-edit="p13-3">退缩（离开、不再说话）</li>
+            </ul>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P14 -->
+        <section class="slide light slide--list" aria-label="P14 安全感受到威胁的表现：暴力">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P14</span>
+          </div>
+          <div class="slide-body">
+            <div class="list-head">
+              <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+              <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p14-title">
+                安全感受到威胁的表现：<em>暴力</em>
+              </h2>
+            </div>
+            <ul class="bullet-list" data-anim="fade-up" data-delay="2">
+              <li data-edit="p14-1">控制（打断、强推观点）</li>
+              <li data-edit="p14-2">贴标签（“你就是不负责”）</li>
+              <li data-edit="p14-3">攻击（贬低、威胁）</li>
+            </ul>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P15 -->
+        <section class="slide dark slide--stack" aria-label="P15 区分事实和故事">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P15</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p15-title">区分<em>事实</em>和<em>故事</em></h2>
+            <div class="compare" data-anim="fade-up" data-delay="2">
+              <div class="compare-panel left">
+                <div class="compare-label">事实</div>
+                <h3 class="h2" data-edit="p15-fact">可观察、可验证</h3>
+              </div>
+              <div class="compare-panel right">
+                <div class="compare-label">故事</div>
+                <h3 class="h2" data-edit="p15-story">判断、推测</h3>
+              </div>
+            </div>
+            <p class="criterion" data-anim="fade-in" data-delay="4" data-edit="p15-test">
+              判断标准：一段录像能否拍到
+            </p>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P16 -->
+        <section class="slide light slide--stack" aria-label="P16 用好奇心化解愤怒">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P16</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p16-title">用<em>好奇心</em>化解愤怒</h2>
+            <div class="path" data-anim="fade-up" data-delay="2">
+              <div class="path-step">
+                <h3 class="h3" data-edit="p16-1">沉默或暴力</h3>
+              </div>
+              <div class="path-arrow" aria-hidden="true">→</div>
+              <div class="path-step">
+                <h3 class="h3" data-edit="p16-2">行为路径</h3>
+              </div>
+              <div class="path-arrow" aria-hidden="true">→</div>
+              <div class="path-step">
+                <h3 class="h3" data-edit="p16-3">他的“事实”和“故事”</h3>
+              </div>
+            </div>
+            <p class="path-note" data-anim="fade-up" data-delay="4" data-edit="p16-note">
+              对方的沉默或暴力背后都有一条行为路径；目标是带对方回到他的“事实”和“故事”。
+            </p>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P17 -->
+        <section class="slide dark slide--stack" aria-label="P17 关注你的真正目标：四个问题">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P17</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p17-title">关注你的真正目标：四个问题</h2>
+            <div class="questions four" data-anim="fade-up" data-delay="2">
+              <article class="q">
+                <div class="q-num">01</div>
+                <p data-edit="p17-1">我希望为自己实现什么</p>
+              </article>
+              <article class="q">
+                <div class="q-num">02</div>
+                <p data-edit="p17-2">我希望为对方实现什么</p>
+              </article>
+              <article class="q">
+                <div class="q-num">03</div>
+                <p data-edit="p17-3">我希望为这段关系实现什么</p>
+              </article>
+              <article class="q">
+                <div class="q-num">04</div>
+                <p data-edit="p17-4">为实现这些目标，我该怎么做</p>
+              </article>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P18 -->
+        <section class="slide light slide--stack" aria-label="P18 明确你不想要的结果">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P18</span>
+          </div>
+          <div class="slide-body" style="justify-content: center;">
+            <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p18-title">明确你不想要的结果</h2>
+            <p class="lead" data-anim="fade-up" data-delay="2" data-edit="p18-lead">把傻瓜式选择变成“和”的问题</p>
+            <p class="pledge" data-anim="fade-up" data-delay="3" data-edit="p18-pledge">
+              我想要<span class="blank">＿＿＿</span>，同时不想要<span class="blank">＿＿＿</span>，我该怎么做？
+            </p>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P19 -->
+        <section class="slide dark" aria-label="P19 安全感的两个条件">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P19</span>
+          </div>
+          <div class="slide-body pillar-slide">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p19-title" style="margin-bottom: 28px;">
+              安全感的两个<em>条件</em>
+            </h2>
+            <div class="pillars" data-anim="fade-up" data-delay="2">
+              <article class="pillar">
+                <h3 class="h3" data-edit="p19-a-h">共同目的</h3>
+                <p data-edit="p19-a">对方相信你在乎他的目标</p>
+              </article>
+              <article class="pillar">
+                <h3 class="h3" data-edit="p19-b-h">相互尊重</h3>
+                <p data-edit="p19-b">对方相信你尊重他这个人</p>
+              </article>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P20 -->
+        <section class="slide light slide--stack" aria-label="P20 对比说明">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P20</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p20-title">对比说明</h2>
+            <p class="formula" data-anim="fade-up" data-delay="2" data-edit="p20-formula">“我不是……我是……”</p>
+            <p class="lead" data-anim="fade-up" data-delay="3" data-edit="p20-how">先消除误解，再说明真实意图</p>
+            <div class="example-block" data-anim="fade-up" data-delay="4">
+              <div class="compare-label">示例</div>
+              <p class="example-line" data-edit="p20-ex">
+                我<em>不是</em>怀疑您操作上有什么问题，我<em>是</em>想先了解当时的现场情况，可能会更清楚下一步怎么帮您。
+              </p>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P21 -->
+        <section class="slide dark slide--stack" aria-label="P21 关键对话准备清单">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P21</span>
+          </div>
+          <div class="slide-body">
+            <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p21-title">关键对话<em>准备清单</em></h2>
+            <div class="questions five" data-anim="fade-up" data-delay="2">
+              <article class="q"><div class="q-num">01</div><p data-edit="p21-1">我真正想要什么？</p></article>
+              <article class="q"><div class="q-num">02</div><p data-edit="p21-2">氛围安全吗？</p></article>
+              <article class="q"><div class="q-num">03</div><p data-edit="p21-3">我讲的是什么故事？</p></article>
+              <article class="q"><div class="q-num">04</div><p data-edit="p21-4">我的事实是什么？</p></article>
+              <article class="q"><div class="q-num">05</div><p data-edit="p21-5">我如何邀请对方的观点？</p></article>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P22 -->
+        <section class="slide light slide--list" aria-label="P22 综合角色扮演">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P22</span>
+          </div>
+          <div class="slide-body">
+            <div class="list-head">
+              <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+              <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p22-title">综合<em>角色扮演</em></h2>
+            </div>
+            <div data-anim="fade-up" data-delay="2">
+              <ul class="bullet-list steps">
+                <li data-edit="p22-1">每组抽一张场景卡</li>
+                <li data-edit="p22-2">定好角色。</li>
+                <li data-edit="p22-3">照原话开场，接着往下谈。</li>
+              </ul>
+              <p class="score" data-edit="p22-4">观察员按五项清单打分，每项<em>1</em>分。</p>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P23 -->
+        <section class="slide light" aria-label="P23 四个场景">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P23</span>
+          </div>
+          <div class="slide-body">
+            <div class="scenes" data-anim="fade-in" data-delay="1">
+              <article class="scene">
+                <h3 class="scene-title" data-edit="s1-title"><em>场景1：</em>同事再次提出推迟已经约定的交付日期</h3>
+                <div class="scene-lines">
+                  <p data-edit="s1-a">A「这个能不能再晚两天？我现在真的做不完。」</p>
+                  <p data-edit="s1-b">B：「截止日期早就定好了，你当个事做了吗？」</p>
+                  <p data-edit="s1-c">A：「你每次都只给我这么点时间！」</p>
+                </div>
+                <p class="revisit" data-edit="s1-re">
+                  <span class="kicker">重谈时想一想</span>
+                  怎样问清困难，也谈清下一次交付？
+                </p>
+              </article>
+              <article class="scene">
+                <h3 class="scene-title" data-edit="s2-title"><em>场景2：</em>会上同事说“我梳理了这套方案”，而方案是你做的</h3>
+                <div class="scene-lines">
+                  <p data-edit="s2-a">A：「这方案明明是我做的！」</p>
+                  <p data-edit="s2-b">B：「我只是在汇报好吗！」</p>
+                  <p data-edit="s2-c">A：「你就是偷别人功劳的小偷！」</p>
+                </div>
+                <p class="revisit" data-edit="s2-re">
+                  <span class="kicker">重谈时想一想</span>
+                  怎样把自己的贡献说清楚，也听听对方的理解？
+                </p>
+              </article>
+              <article class="scene">
+                <h3 class="scene-title" data-edit="s3-title"><em>场景3：</em>家务纠纷</h3>
+                <div class="scene-lines">
+                  <p data-edit="s3-a">A：「为什么每次都是我拖地？」</p>
+                  <p data-edit="s3-b">B：「我上班也很累好吗！」</p>
+                  <p data-edit="s3-c">A：「我上班不累吗？你就是懒！」</p>
+                </div>
+                <p class="revisit" data-edit="s3-re">
+                  <span class="kicker">重谈时想一想</span>
+                  怎样说出累和委屈，一起商量家务分工或外包？
+                </p>
+              </article>
+              <article class="scene">
+                <h3 class="scene-title" data-edit="s4-title"><em>场景4：</em>绩效面谈</h3>
+                <div class="scene-lines">
+                  <p data-edit="s4-a">主管：「这项工作我只能给你评达标。」</p>
+                  <p data-edit="s4-b">你：「我这块明明是超预期，我做了这么多活！」</p>
+                  <p data-edit="s4-c">主管：「超预期要看影响，不是看你做了多少。」</p>
+                </div>
+                <p class="revisit" data-edit="s4-re">
+                  <span class="kicker">重谈时想一想</span>
+                  怎样把谈话带到具体贡献和评价依据上？
+                </p>
+              </article>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P24 -->
+        <section class="slide dark" aria-label="P24 全场分享">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P24</span>
+          </div>
+          <div class="slide-body">
+            <div class="pair">
+              <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+              <h2 class="h2" data-anim="fade-up" data-delay="1" data-edit="p24-title">全场分享</h2>
+              <h3 class="h1" data-anim="fade-up" data-delay="2" data-edit="p24-a">哪一步<em>最难</em>？</h3>
+              <h3 class="h1" data-anim="fade-up" data-delay="3" data-edit="p24-b">哪一句话<em>最有用</em>？</h3>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P25 -->
+        <section class="slide dark" aria-label="P25 我的21天承诺">
+          <div class="slide-chrome">
+            <span class="label muted">《关键对话》</span>
+            <span class="label">P25</span>
+          </div>
+          <div class="slide-body">
+            <div class="commit-layout">
+              <div>
+                <div class="commit-num" data-anim="scale-in" data-delay="1">21</div>
+              </div>
+              <div>
+                <h2 class="h2" data-anim="fade-up" data-delay="2" data-edit="p25-title">我的21天承诺</h2>
+                <p class="commit" data-anim="fade-up" data-delay="3" data-edit="p25-line">
+                  我准备在<span class="blank">＿＿</span>天内，和<span class="blank">＿＿</span>进行一次关键对话，我会先用的工具是<span class="blank">＿＿</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="slide-foot">
+            <span class="label muted">冲突场景下的有效沟通</span>
+            <span class="label muted">2026.12.18</span>
+          </div>
+        </section>
+
+        <!-- P26 -->
+        <section class="slide light slide--statement" aria-label="P26 不必完美，但要开始">
+          <div class="statement-body">
+            <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+            <h1 class="display" data-anim="fade-up" data-delay="1" data-edit="p26">不必完美，但要<em>开始</em></h1>
+          </div>
+        </section>
+
+        <!-- P27 -->
+        <section class="slide dark slide--end" aria-label="P27 谢谢">
+          <div class="end-body">
+            <div class="rule" data-anim="reveal-right" data-delay="0"></div>
+            <h1 class="display" data-anim="fade-up" data-delay="1" data-edit="p27">谢谢</h1>
+            <p class="lead muted" data-anim="fade-in" data-delay="3" data-edit="p27-meta">Shay Chen · 2026.12.18 · 《关键对话》</p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="nav-dots" class="deck-controls" aria-label="幻灯片导航"></div>
+  <div id="slide-counter" aria-live="polite">01 / 29</div>
+
+  <div class="edit-hotzone" aria-hidden="true"></div>
+  <button class="edit-toggle" id="editToggle" type="button" title="编辑（E）">编辑</button>
+  <div class="save-toast" id="saveToast" role="status">已保存</div>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       Keyboard, wheel, swipe, and dots — the Signal
+       engine, driving a 1920×1080 stage.
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.track = document.getElementById("deck");
+        this.stage = document.getElementById("deckStage");
+        this.slides = Array.from(document.querySelectorAll(".slide"));
+        this.dotsEl = document.getElementById("nav-dots");
+        this.counter = document.getElementById("slide-counter");
+        this.total = this.slides.length;
+        this.current = 0;
+        this.animating = false;
+        this.video = document.getElementById("huaqiang");
+        this.setupStageScale();
+        this.setupDots();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        const fromHash = parseInt((location.hash || "").replace("#", ""), 10);
+        const start = Number.isFinite(fromHash) ? fromHash - 1 : 0;
+        this.showSlide(start, true);
+      }
+
+      setupStageScale() {
+        const scale = () => {
+          const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          const x = (window.innerWidth - 1920 * factor) / 2;
+          const y = (window.innerHeight - 1080 * factor) / 2;
+          this.stage.style.transform = "translate(" + x + "px, " + y + "px) scale(" + factor + ")";
+        };
+        scale();
+        window.addEventListener("resize", scale);
+      }
+
+      setupDots() {
+        this.slides.forEach((_, i) => {
+          const btn = document.createElement("button");
+          btn.className = "nav-dot";
+          btn.type = "button";
+          btn.setAttribute("aria-label", "第 " + (i + 1) + " 页");
+          btn.addEventListener("click", () => this.showSlide(i));
+          this.dotsEl.appendChild(btn);
+        });
+      }
+
+      showSlide(index, instant) {
+        index = Math.max(0, Math.min(this.total - 1, index));
+        if (index === this.current && !instant) return;
+        this.animating = true;
+
+        const prev = this.slides[this.current];
+        prev.classList.remove("active", "visible", "is-active");
+        void prev.offsetWidth;
+
+        if (instant) {
+          this.track.style.transition = "none";
+          this.track.style.transform = "translateX(" + (-index * 1920) + "px)";
+          void this.track.offsetWidth;
+          this.track.style.transition = "";
+        } else {
+          this.track.style.transform = "translateX(" + (-index * 1920) + "px)";
+        }
+
+        this.current = index;
+        const next = this.slides[this.current];
+        next.classList.add("active", "visible", "is-active");
+
+        Array.from(this.dotsEl.children).forEach((dot, i) => {
+          dot.classList.toggle("is-active", i === this.current);
+        });
+
+        const n = String(this.current + 1).padStart(2, "0");
+        const t = String(this.total).padStart(2, "0");
+        this.counter.textContent = n + " / " + t;
+
+        if (this.video && !next.contains(this.video)) {
+          this.video.pause();
+        }
+
+        if (location.hash !== "#" + (this.current + 1)) {
+          history.replaceState(null, "", "#" + (this.current + 1));
+        }
+
+        const delay = instant ? 0 : 850;
+        window.setTimeout(() => {
+          this.animating = false;
+        }, delay);
+      }
+
+      setupKeyboardNav() {
+        document.addEventListener("keydown", (e) => {
+          const editing = document.body.classList.contains("is-editing");
+          const inField = e.target && (e.target.isContentEditable || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA");
+          if (inField && e.key !== "Escape") return;
+
+          if ((e.key === "e" || e.key === "E") && !inField) {
+            if (window.deckEditor) window.deckEditor.toggleEditMode();
+            return;
+          }
+
+          if ((e.key === "s" || e.key === "S") && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            if (window.deckEditor) window.deckEditor.save(true);
+            return;
+          }
+
+          if (editing) return;
+          if (this.animating) return;
+
+          const videoSlide = this.video && this.slides[this.current].contains(this.video);
+          if (e.key === " " && videoSlide && (this.video.currentTime > 0 || !this.video.paused)) {
+            e.preventDefault();
+            if (this.video.paused) this.video.play();
+            else this.video.pause();
+            return;
+          }
+
+          if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " " || e.key === "PageDown") {
+            e.preventDefault();
+            this.showSlide(this.current + 1);
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+            e.preventDefault();
+            this.showSlide(this.current - 1);
+          } else if (e.key === "Home") {
+            e.preventDefault();
+            this.showSlide(0);
+          } else if (e.key === "End") {
+            e.preventDefault();
+            this.showSlide(this.total - 1);
+          }
+        });
+      }
+
+      setupWheelNav() {
+        let locked = false;
+        document.addEventListener("wheel", (e) => {
+          if (document.body.classList.contains("is-editing")) return;
+          e.preventDefault();
+          if (this.animating || locked) return;
+          if (Math.abs(e.deltaY) < 8 && Math.abs(e.deltaX) < 8) return;
+          locked = true;
+          window.setTimeout(() => { locked = false; }, 900);
+          if (e.deltaY > 0 || e.deltaX > 0) this.showSlide(this.current + 1);
+          else this.showSlide(this.current - 1);
+        }, { passive: false });
+      }
+
+      setupTouchNav() {
+        let startX = null;
+        let startY = null;
+        document.addEventListener("touchstart", (e) => {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        document.addEventListener("touchend", (e) => {
+          if (startX === null) return;
+          const dx = startX - e.changedTouches[0].clientX;
+          const dy = startY - e.changedTouches[0].clientY;
+          if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40 && !this.animating) {
+            this.showSlide(this.current + (dx > 0 ? 1 : -1));
+          }
+          startX = null;
+          startY = null;
+        }, { passive: true });
+      }
+    }
+
+    /* ===========================================
+       INLINE EDITING
+       Hover the top-left corner, or press E.
+       Edits persist in localStorage. Ctrl+S also
+       downloads a copy of the current file.
+       =========================================== */
+    class InlineEditor {
+      constructor() {
+        this.isActive = false;
+        this.nodes = Array.from(document.querySelectorAll("[data-edit]"));
+        this.key = "signal-conflict-communication-edits";
+        this.toast = document.getElementById("saveToast");
+        this.toggle = document.getElementById("editToggle");
+        this.hotzone = document.querySelector(".edit-hotzone");
+        this.hideTimer = null;
+        this.restore();
+        this.bind();
+      }
+
+      bind() {
+        this.toggle.addEventListener("click", () => this.toggleEditMode());
+        this.hotzone.addEventListener("mouseenter", () => {
+          clearTimeout(this.hideTimer);
+          this.toggle.classList.add("show");
+        });
+        this.hotzone.addEventListener("mouseleave", () => {
+          this.hideTimer = setTimeout(() => {
+            if (!this.isActive) this.toggle.classList.remove("show");
+          }, 400);
+        });
+        this.toggle.addEventListener("mouseenter", () => clearTimeout(this.hideTimer));
+        this.toggle.addEventListener("mouseleave", () => {
+          this.hideTimer = setTimeout(() => {
+            if (!this.isActive) this.toggle.classList.remove("show");
+          }, 400);
+        });
+        this.hotzone.addEventListener("click", () => this.toggleEditMode());
+        this.nodes.forEach((node) => {
+          node.addEventListener("input", () => this.save(false));
+        });
+      }
+
+      toggleEditMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle("is-editing", this.isActive);
+        this.toggle.classList.toggle("active", this.isActive);
+        this.toggle.classList.add("show");
+        this.toggle.textContent = this.isActive ? "完成" : "编辑";
+        this.nodes.forEach((node) => {
+          node.setAttribute("contenteditable", this.isActive ? "true" : "false");
+          node.setAttribute("spellcheck", "false");
+        });
+        if (!this.isActive) this.save(false);
+      }
+
+      snapshot() {
+        const data = {};
+        this.nodes.forEach((node) => {
+          data[node.dataset.edit] = node.innerHTML;
+        });
+        return data;
+      }
+
+      save(download) {
+        try {
+          localStorage.setItem(this.key, JSON.stringify(this.snapshot()));
+        } catch (err) {
+          /* private mode or file origin may refuse storage */
+        }
+        if (download) {
+          const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: "text/html" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "conflict-communication.html";
+          a.click();
+          URL.revokeObjectURL(a.href);
+        }
+        if (download || this.isActive) {
+          this.toast.textContent = download ? "已保存并下载" : "已保存";
+          this.toast.classList.add("show");
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => this.toast.classList.remove("show"), 1200);
+        }
+      }
+
+      restore() {
+        let raw = null;
+        try { raw = localStorage.getItem(this.key); } catch (err) { raw = null; }
+        if (!raw) return;
+        try {
+          const data = JSON.parse(raw);
+          this.nodes.forEach((node) => {
+            if (Object.prototype.hasOwnProperty.call(data, node.dataset.edit)) {
+              node.innerHTML = data[node.dataset.edit];
+            }
+          });
+        } catch (err) {
+          /* ignore corrupt storage */
+        }
+      }
+    }
+
+    const deck = new SlidePresentation();
+    window.deckEditor = new InlineEditor();
+    window.deck = deck;
+  </script>
+</body>
+</html>
